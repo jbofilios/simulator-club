@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#0d2818">
+<title>The Simulator Club</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,900;1,600&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════
+   RESET & ROOT
+═══════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root {
+  --g9:#0d2818;--g8:#1a3d26;--g7:#1f4d2e;--g6:#2d6a41;--g5:#3a8a54;--g4:#4aaa68;
+  --g2:#a8d8b8;--g1:#d4eedc;--g0:#eef7f1;
+  --b6:#a8720a;--b5:#d4a035;--b4:#e8b84a;--b3:#f0cc7a;--b2:#f5dfa0;--b1:#f8ecc8;
+  --cream:#f5f0e8;--bg:#0a1f12;--surface:#0f2a1a;--card:#142e1e;
+  --white:#fff;--td:#f0ede6;--tm:#b8b4aa;--tl:#7a7670;
+  --fd:'DM Sans',system-ui,sans-serif;
+  --fs:'Playfair Display',Georgia,serif;
+  --fm:'DM Mono',monospace;
+  --r4:4px;--r8:8px;--r12:12px;--r16:16px;--r20:20px;--r24:24px;
+  --shadow:0 2px 20px rgba(0,0,0,0.4);
+  --transition:all 0.2s ease;
+}
+html{scroll-behavior:smooth;}
+body{
+  font-family:var(--fd);
+  background:var(--bg);
+  color:var(--td);
+  min-height:100vh;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ═══════════════════════════════════════════
+   TYPOGRAPHY
+═══════════════════════════════════════════ */
+h1,h2,h3{font-family:var(--fs);}
+a{color:inherit;text-decoration:none;}
+input,select,textarea,button{font-family:var(--fd);}
+
+/* ═══════════════════════════════════════════
+   NAV
+═══════════════════════════════════════════ */
+.nav {
+  position:sticky;top:0;z-index:100;
+  background:rgba(10,31,18,0.97);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid rgba(255,255,255,0.06);
+  padding:0 20px;
+  height:60px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.nav-brand{display:flex;align-items:center;gap:10px;cursor:pointer;}
+.nav-logo{width:36px;height:36px;background:var(--b5);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.nav-title{font-family:var(--fs);font-size:17px;color:var(--cream);font-weight:700;}
+.nav-sub{font-size:9px;letter-spacing:2.5px;text-transform:uppercase;color:var(--b4);}
+.nav-right{display:flex;align-items:center;gap:8px;}
+.nav-status{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--g2);font-weight:500;background:rgba(58,138,84,0.15);padding:5px 10px;border-radius:20px;border:1px solid rgba(74,170,104,0.2);}
+.nav-dot{width:6px;height:6px;border-radius:50%;background:var(--g4);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.4;}}
+.nav-menu-btn{display:none;background:transparent;border:none;color:var(--td);font-size:22px;cursor:pointer;padding:4px;}
+@media(max-width:640px){
+  .nav-menu-btn{display:block;}
+  .nav-status{display:none;}
+}
+
+/* ═══════════════════════════════════════════
+   BOTTOM NAV (mobile)
+═══════════════════════════════════════════ */
+.bottom-nav{
+  display:none;
+  position:fixed;bottom:0;left:0;right:0;z-index:100;
+  background:rgba(10,31,18,0.98);
+  backdrop-filter:blur(16px);
+  border-top:1px solid rgba(255,255,255,0.07);
+  height:68px;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+@media(max-width:640px){.bottom-nav{display:flex;}}
+.bnav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;border:none;background:transparent;color:rgba(255,255,255,0.35);transition:var(--transition);padding:8px 4px;-webkit-tap-highlight-color:transparent;}
+.bnav-item.active{color:var(--b4);}
+.bnav-icon{font-size:19px;line-height:1;}
+.bnav-label{font-size:9px;font-weight:600;letter-spacing:0.5px;text-transform:uppercase;}
+.bnav-pip{width:4px;height:4px;border-radius:50%;background:var(--b4);margin-top:1px;opacity:0;}
+.bnav-item.active .bnav-pip{opacity:1;}
+
+/* ═══════════════════════════════════════════
+   PAGE SYSTEM
+═══════════════════════════════════════════ */
+.page{display:none;animation:fadeUp 0.3s ease;}
+.page.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+
+/* ═══════════════════════════════════════════
+   HERO
+═══════════════════════════════════════════ */
+.hero{
+  position:relative;overflow:hidden;
+  padding:60px 24px 56px;
+  text-align:center;
+  background:var(--g9);
+}
+.hero-grid{
+  position:absolute;inset:0;opacity:0.07;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.3) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,0.3) 1px,transparent 1px);
+  background-size:40px 40px;
+}
+.hero-glow{
+  position:absolute;top:-80px;left:50%;transform:translateX(-50%);
+  width:500px;height:300px;border-radius:50%;
+  background:radial-gradient(ellipse,rgba(45,106,65,0.35) 0%,transparent 70%);
+  pointer-events:none;
+}
+.hero-flag{display:inline-flex;align-items:center;gap:6px;background:rgba(232,184,74,0.12);border:1px solid rgba(232,184,74,0.3);padding:5px 14px;border-radius:20px;font-size:11px;color:var(--b4);font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-bottom:20px;}
+.hero h1{font-family:var(--fs);font-size:clamp(32px,8vw,56px);color:var(--cream);line-height:1.1;margin-bottom:14px;position:relative;}
+.hero h1 em{color:var(--b4);font-style:italic;}
+.hero-sub{font-size:15px;color:var(--tm);max-width:400px;margin:0 auto 32px;line-height:1.6;}
+.hero-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+.hero-stat-row{display:flex;gap:0;justify-content:center;margin-top:40px;border-top:1px solid rgba(255,255,255,0.06);padding-top:28px;}
+.hero-stat{flex:1;max-width:120px;text-align:center;padding:0 16px;}
+.hero-stat + .hero-stat{border-left:1px solid rgba(255,255,255,0.06);}
+.hero-stat-val{font-family:var(--fs);font-size:28px;font-weight:700;color:var(--b4);}
+.hero-stat-lbl{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--tl);margin-top:4px;}
+
+/* ═══════════════════════════════════════════
+   BUTTONS
+═══════════════════════════════════════════ */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:12px 22px;border-radius:var(--r12);font-size:14px;font-weight:600;cursor:pointer;border:none;transition:var(--transition);letter-spacing:0.2px;-webkit-tap-highlight-color:transparent;}
+.btn:active{transform:scale(0.97);}
+.btn-primary{background:var(--g6);color:#fff;}
+.btn-primary:hover{background:var(--g5);}
+.btn-brass{background:var(--b5);color:#fff;}
+.btn-brass:hover{background:var(--b6);}
+.btn-ghost{background:rgba(255,255,255,0.06);color:var(--td);border:1px solid rgba(255,255,255,0.1);}
+.btn-ghost:hover{background:rgba(255,255,255,0.1);}
+.btn-outline-g{background:transparent;color:var(--g4);border:1.5px solid var(--g6);}
+.btn-outline-g:hover{background:rgba(45,106,65,0.12);}
+.btn-sm{padding:8px 16px;font-size:12px;}
+.btn-full{width:100%;justify-content:center;padding:14px;}
+
+/* ═══════════════════════════════════════════
+   SECTION / LAYOUT
+═══════════════════════════════════════════ */
+.section{padding:28px 20px;}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.section-title{font-family:var(--fs);font-size:20px;color:var(--cream);}
+.section-sub{font-size:12px;color:var(--tl);}
+.container{max-width:900px;margin:0 auto;}
+@media(min-width:640px){.section{padding:32px 28px;}}
+@media(min-width:900px){.section{padding:40px 40px;}}
+
+/* ═══════════════════════════════════════════
+   CARDS
+═══════════════════════════════════════════ */
+.card{background:var(--card);border-radius:var(--r16);border:1px solid rgba(255,255,255,0.06);overflow:hidden;}
+.card-pad{padding:18px 20px;}
+.card-title{font-family:var(--fs);font-size:16px;color:var(--cream);margin-bottom:2px;}
+.card-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+
+/* ═══════════════════════════════════════════
+   STATS GRID
+═══════════════════════════════════════════ */
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:20px;}
+@media(min-width:500px){.stats-grid{grid-template-columns:repeat(4,1fr);}}
+.stat-box{background:var(--card);border-radius:var(--r12);padding:14px 16px;border:1px solid rgba(255,255,255,0.05);}
+.stat-label{font-size:10px;text-transform:uppercase;letter-spacing:0.8px;color:var(--tl);font-weight:600;margin-bottom:6px;}
+.stat-value{font-family:var(--fs);font-size:26px;font-weight:700;color:var(--b4);line-height:1;}
+.stat-sub{font-size:11px;color:var(--g4);margin-top:4px;font-weight:500;}
+
+/* ═══════════════════════════════════════════
+   NOTIFICATION BANNER
+═══════════════════════════════════════════ */
+.notif-bar{display:flex;align-items:center;gap:10px;padding:12px 16px;background:rgba(232,184,74,0.08);border:1px solid rgba(232,184,74,0.2);border-radius:var(--r12);font-size:13px;color:var(--b3);font-weight:500;margin-bottom:16px;}
+
+/* ═══════════════════════════════════════════
+   ACTIVITY FEED
+═══════════════════════════════════════════ */
+.feed-item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.05);}
+.feed-item:last-child{border-bottom:none;}
+.feed-dot{width:8px;height:8px;border-radius:50%;margin-top:5px;flex-shrink:0;}
+.feed-text{font-size:13px;color:var(--tm);line-height:1.5;}
+.feed-time{font-size:11px;color:var(--tl);margin-top:3px;}
+
+/* ═══════════════════════════════════════════
+   LEADERBOARD
+═══════════════════════════════════════════ */
+.leader-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.05);}
+.leader-row:last-child{border-bottom:none;}
+.rank{font-family:var(--fs);font-size:18px;font-weight:700;width:24px;text-align:center;flex-shrink:0;}
+.rank.r1{color:var(--b5);}
+.rank.r2{color:#9ba8b0;}
+.rank.r3{color:#b87333;}
+.rank.ro{color:var(--tl);font-size:13px;}
+.l-av{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;font-family:var(--fs);}
+.l-name{flex:1;}
+.l-name-main{font-size:14px;font-weight:600;color:var(--td);}
+.l-name-sub{font-size:11px;color:var(--tl);margin-top:2px;}
+.l-score{font-family:var(--fs);font-size:20px;font-weight:700;color:var(--g4);}
+.score-bar-wrap{margin-top:4px;}
+.score-bar-bg{background:rgba(255,255,255,0.07);border-radius:3px;height:4px;}
+.score-bar{height:100%;border-radius:3px;background:var(--g5);}
+
+/* ═══════════════════════════════════════════
+   CALENDAR
+═══════════════════════════════════════════ */
+.cal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.cal-month{font-family:var(--fs);font-size:17px;color:var(--cream);}
+.cal-nav{width:32px;height:32px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08);border-radius:var(--r8);color:var(--td);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:var(--transition);}
+.cal-nav:hover{background:rgba(255,255,255,0.1);}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
+.cal-dh{text-align:center;font-size:10px;text-transform:uppercase;letter-spacing:0.8px;color:var(--tl);font-weight:600;padding:5px 0;}
+.cal-d{aspect-ratio:1;border-radius:var(--r8);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;cursor:pointer;color:var(--tm);border:1.5px solid transparent;transition:all 0.15s;-webkit-tap-highlight-color:transparent;}
+.cal-d:active{transform:scale(0.90);}
+.cal-d.bk{background:rgba(45,106,65,0.25);color:var(--g2);font-weight:700;border-color:rgba(45,106,65,0.3);}
+.cal-d.td{border-color:var(--b4);color:var(--b4);font-weight:700;}
+.cal-d.sel{background:var(--g7);color:#fff;border-color:var(--g5);}
+.cal-d.em{cursor:default;}
+.cal-d:hover:not(.em):not(.sel){background:rgba(255,255,255,0.06);}
+.cal-legend{display:flex;gap:14px;font-size:11px;color:var(--tl);margin-top:10px;}
+.cal-legend span{display:flex;align-items:center;gap:5px;}
+.cal-legend-dot{width:8px;height:8px;border-radius:2px;}
+
+/* ═══════════════════════════════════════════
+   TIME SLOTS
+═══════════════════════════════════════════ */
+.time-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:14px;}
+@media(min-width:400px){.time-grid{grid-template-columns:repeat(4,1fr);}}
+.time-btn{padding:12px 8px;border-radius:var(--r12);border:1.5px solid rgba(255,255,255,0.1);text-align:center;cursor:pointer;transition:all 0.15s;font-size:13px;font-weight:600;color:var(--tm);background:transparent;-webkit-tap-highlight-color:transparent;}
+.time-btn:active{transform:scale(0.94);}
+.time-btn.avail:hover{border-color:var(--g5);color:var(--g2);}
+.time-btn.booked{background:rgba(45,106,65,0.2);border-color:rgba(45,106,65,0.4);color:var(--g2);cursor:default;}
+.time-btn.sel{background:var(--g7);color:#fff;border-color:var(--g5);}
+.slot-who{font-size:10px;color:var(--g4);margin-top:3px;font-weight:500;}
+
+/* ═══════════════════════════════════════════
+   FORMS
+═══════════════════════════════════════════ */
+.form-group{margin-bottom:16px;}
+.form-label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:0.8px;font-weight:700;color:var(--tl);margin-bottom:8px;}
+.form-input{
+  width:100%;padding:12px 14px;
+  background:rgba(255,255,255,0.05);
+  border:1.5px solid rgba(255,255,255,0.1);
+  border-radius:var(--r12);
+  font-size:14px;color:var(--td);
+  transition:var(--transition);outline:none;
+  -webkit-appearance:none;appearance:none;
+}
+.form-input:focus{border-color:var(--g5);background:rgba(45,106,65,0.08);}
+.form-input::placeholder{color:var(--tl);}
+.form-input option{background:var(--card);color:var(--td);}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
+@media(max-width:400px){.form-row,.form-row-3{grid-template-columns:1fr;}}
+textarea.form-input{resize:none;}
+
+/* ═══════════════════════════════════════════
+   BADGES & PILLS
+═══════════════════════════════════════════ */
+.badge{display:inline-block;font-size:10px;font-weight:700;padding:3px 9px;border-radius:20px;letter-spacing:0.3px;}
+.bdg-g{background:rgba(45,106,65,0.3);color:var(--g2);}
+.bdg-b{background:rgba(232,184,74,0.15);color:var(--b4);}
+.bdg-r{background:rgba(192,57,43,0.2);color:#f19e8e;}
+.bdg-new{background:rgba(46,125,50,0.3);color:#a5d6a7;}
+.chip{display:inline-block;font-size:10px;font-weight:600;padding:3px 8px;border-radius:8px;margin-right:5px;margin-top:4px;}
+.chip-g{background:rgba(45,106,65,0.2);color:var(--g2);}
+.chip-b{background:rgba(232,184,74,0.12);color:var(--b3);}
+.chip-gr{background:rgba(255,255,255,0.07);color:var(--tm);}
+.gin-tag{display:inline-block;font-size:9px;font-weight:700;letter-spacing:1.2px;padding:2px 7px;border-radius:4px;background:rgba(232,184,74,0.15);color:var(--b4);font-family:var(--fm);}
+.bev-pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:3px 9px;border-radius:12px;font-weight:600;background:rgba(255,255,255,0.06);color:var(--tm);}
+
+/* ═══════════════════════════════════════════
+   AVATARS
+═══════════════════════════════════════════ */
+.av{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-family:var(--fs);flex-shrink:0;}
+.av-40{width:40px;height:40px;font-size:14px;}
+.av-34{width:34px;height:34px;font-size:12px;}
+.av-b{background:rgba(212,160,53,0.2);color:var(--b4);}
+.av-g{background:rgba(45,106,65,0.3);color:var(--g2);}
+.av-bl{background:rgba(42,95,165,0.25);color:#85b7eb;}
+.av-c{background:rgba(184,74,30,0.25);color:#f09a72;}
+.av-tl{background:rgba(29,158,117,0.2);color:#5dcaa5;}
+
+/* ═══════════════════════════════════════════
+   MEMBERS
+═══════════════════════════════════════════ */
+.member-card{display:flex;align-items:center;gap:13px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,0.05);}
+.member-card:last-child{border-bottom:none;}
+.m-info{flex:1;min-width:0;}
+.m-name{font-size:14px;font-weight:700;color:var(--td);display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
+.m-detail{font-size:11px;color:var(--tl);margin-top:4px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
+.m-hcp{text-align:center;min-width:40px;}
+.m-hcp-v{font-family:var(--fs);font-size:18px;font-weight:700;color:var(--g4);}
+.m-hcp-l{font-size:9px;text-transform:uppercase;letter-spacing:0.5px;color:var(--tl);}
+.m-stats{display:flex;gap:14px;margin-left:6px;}
+.m-stat-v{font-family:var(--fs);font-size:16px;font-weight:700;color:var(--g4);text-align:center;}
+.m-stat-l{font-size:9px;text-transform:uppercase;color:var(--tl);text-align:center;}
+
+/* ═══════════════════════════════════════════
+   COURSES
+═══════════════════════════════════════════ */
+.course-row{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,0.05);}
+.course-row:last-child{border-bottom:none;}
+.course-thumb{width:52px;height:52px;border-radius:var(--r8);background:var(--g8);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;}
+.course-name{font-size:14px;font-weight:700;color:var(--td);}
+.course-meta{font-size:11px;color:var(--tl);margin-top:3px;}
+.course-avg{font-family:var(--fs);font-size:22px;font-weight:700;color:var(--g4);}
+.course-avg-l{font-size:9px;text-transform:uppercase;color:var(--tl);text-align:right;}
+
+/* ═══════════════════════════════════════════
+   SCORE ENTRY
+═══════════════════════════════════════════ */
+.hole-grid{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin-bottom:6px;}
+.hole-lbl{font-size:9px;color:var(--tl);text-align:center;padding:3px 0;font-weight:700;text-transform:uppercase;}
+.hole-input{
+  padding:8px 2px;border:1.5px solid rgba(255,255,255,0.1);
+  border-radius:6px;text-align:center;font-size:13px;
+  font-weight:700;color:var(--td);width:100%;outline:none;
+  background:rgba(255,255,255,0.05);transition:var(--transition);
+}
+.hole-input:focus{border-color:var(--g5);background:rgba(45,106,65,0.1);}
+
+/* ═══════════════════════════════════════════
+   UPLOAD ZONE
+═══════════════════════════════════════════ */
+.upload-zone{border:2px dashed rgba(255,255,255,0.12);border-radius:var(--r16);padding:28px;text-align:center;cursor:pointer;transition:var(--transition);}
+.upload-zone:hover,.upload-zone:active{border-color:var(--g5);background:rgba(45,106,65,0.06);}
+
+/* ═══════════════════════════════════════════
+   CHALLENGES
+═══════════════════════════════════════════ */
+.challenge-item{padding:14px 0;border-bottom:1px solid rgba(255,255,255,0.05);}
+.challenge-item:last-child{border-bottom:none;}
+.ch-title{font-size:14px;font-weight:700;color:var(--td);}
+.ch-sub{font-size:12px;color:var(--tl);margin-top:3px;}
+.ch-bar{background:rgba(255,255,255,0.07);border-radius:4px;height:5px;margin-top:10px;overflow:hidden;}
+.ch-fill{height:100%;border-radius:4px;}
+
+/* ═══════════════════════════════════════════
+   INNER TABS
+═══════════════════════════════════════════ */
+.tabs-row{display:flex;gap:6px;margin-bottom:16px;overflow-x:auto;padding-bottom:4px;}
+.tabs-row::-webkit-scrollbar{display:none;}
+.tab-pill{padding:7px 15px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer;border:1.5px solid rgba(255,255,255,0.1);background:transparent;color:var(--tl);white-space:nowrap;transition:var(--transition);}
+.tab-pill.active{background:var(--g7);color:#fff;border-color:var(--g6);}
+.tab-pill:hover:not(.active){color:var(--td);}
+.sub-panel{display:none;}
+.sub-panel.active{display:block;}
+
+/* ═══════════════════════════════════════════
+   SCHEDULE ROWS
+═══════════════════════════════════════════ */
+.sched-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.05);}
+.sched-row:last-child{border-bottom:none;}
+.sched-time{font-size:12px;font-weight:700;color:var(--tl);width:58px;flex-shrink:0;font-family:var(--fm);}
+.sched-block{flex:1;background:rgba(45,106,65,0.18);border-radius:var(--r8);padding:8px 12px;border:1px solid rgba(45,106,65,0.25);}
+.sched-block.open{background:rgba(255,255,255,0.03);border-style:dashed;border-color:rgba(255,255,255,0.1);}
+.sched-name{font-size:13px;font-weight:700;color:var(--g2);}
+.sched-name.open-name{color:var(--tl);}
+.sched-detail{font-size:11px;color:var(--g6);margin-top:2px;}
+
+/* ═══════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════ */
+.toast{
+  position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(12px);
+  background:var(--g8);color:var(--cream);
+  padding:12px 20px;border-radius:var(--r12);
+  font-size:13px;font-weight:600;
+  border-left:3px solid var(--b4);
+  white-space:nowrap;
+  opacity:0;transition:all 0.25s;
+  pointer-events:none;z-index:999;
+  box-shadow:0 4px 24px rgba(0,0,0,0.5);
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+@media(min-width:640px){.toast{bottom:24px;}}
+
+/* ═══════════════════════════════════════════
+   CONFIRM BOX
+═══════════════════════════════════════════ */
+.confirm-box{background:rgba(45,106,65,0.15);border:1.5px solid rgba(74,170,104,0.3);border-radius:var(--r12);padding:14px 16px;margin-top:14px;display:none;}
+.confirm-box.show{display:block;}
+
+/* ═══════════════════════════════════════════
+   JOIN FORM SUCCESS
+═══════════════════════════════════════════ */
+.success-box{background:rgba(45,106,65,0.15);border:1.5px solid rgba(74,170,104,0.3);border-radius:var(--r16);padding:28px;text-align:center;display:none;}
+.success-box.show{display:block;}
+.success-icon{font-size:48px;margin-bottom:12px;}
+.success-title{font-family:var(--fs);font-size:22px;color:var(--cream);margin-bottom:8px;}
+.success-sub{font-size:14px;color:var(--tm);}
+
+/* ═══════════════════════════════════════════
+   DESKTOP NAV ITEMS (hamburger → desktop)
+═══════════════════════════════════════════ */
+.desktop-nav{display:none;gap:4px;}
+@media(min-width:640px){.desktop-nav{display:flex;}}
+.dnav-btn{padding:7px 14px;border-radius:var(--r8);font-size:12px;font-weight:600;cursor:pointer;border:none;background:transparent;color:rgba(255,255,255,0.45);transition:var(--transition);}
+.dnav-btn:hover{color:var(--td);background:rgba(255,255,255,0.06);}
+.dnav-btn.active{color:var(--b4);background:rgba(232,184,74,0.08);}
+
+/* ═══════════════════════════════════════════
+   GRID LAYOUTS
+═══════════════════════════════════════════ */
+.two-col{display:grid;grid-template-columns:1fr;gap:16px;}
+@media(min-width:640px){.two-col{grid-template-columns:1fr 1fr;}}
+
+/* ═══════════════════════════════════════════
+   TOGGLE
+═══════════════════════════════════════════ */
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid rgba(255,255,255,0.05);}
+.toggle-row:last-child{border-bottom:none;}
+.tr-label{font-size:13px;font-weight:600;color:var(--td);}
+.tr-sub{font-size:11px;color:var(--tl);margin-top:1px;}
+.mini-toggle{width:38px;height:21px;border-radius:11px;cursor:pointer;position:relative;flex-shrink:0;transition:background 0.2s;}
+.mini-toggle.on{background:var(--g5);}
+.mini-toggle.off{background:rgba(255,255,255,0.12);}
+.mini-knob{position:absolute;top:2.5px;width:16px;height:16px;background:#fff;border-radius:50%;transition:all 0.2s;}
+.mini-toggle.on .mini-knob{left:20px;}
+.mini-toggle.off .mini-knob{left:2.5px;}
+
+/* ═══════════════════════════════════════════
+   MOBILE BODY PADDING
+═══════════════════════════════════════════ */
+@media(max-width:640px){body{padding-bottom:68px;}}
+
+/* ═══════════════════════════════════════════
+   SCROLLBAR
+═══════════════════════════════════════════ */
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.1);border-radius:2px;}
+</style>
+</head>
+<body>
+
+<!-- ═══════════ NAV ═══════════ -->
+<nav class="nav">
+  <div class="nav-brand" onclick="switchPage('home')">
+    <div class="nav-logo">⛳</div>
+    <div>
+      <div class="nav-title">The Simulator Club</div>
+      <div class="nav-sub">Members Only</div>
+    </div>
+  </div>
+  <div class="desktop-nav">
+    <button class="dnav-btn active" id="dnav-home" onclick="switchPage('home')">Home</button>
+    <button class="dnav-btn" id="dnav-book" onclick="switchPage('book')">Book a Bay</button>
+    <button class="dnav-btn" id="dnav-members" onclick="switchPage('members')">Members</button>
+    <button class="dnav-btn" id="dnav-scores" onclick="switchPage('scores')">Scores</button>
+    <button class="dnav-btn" id="dnav-courses" onclick="switchPage('courses')">Courses</button>
+    <button class="dnav-btn" id="dnav-join" onclick="switchPage('join')" style="color:var(--b4)">Join →</button>
+  </div>
+  <div class="nav-right">
+    <div class="nav-status"><div class="nav-dot"></div>Bay 1 Open</div>
+    <button class="nav-menu-btn" onclick="switchPage('join')">⛳</button>
+  </div>
+</nav>
+
+<!-- ═══════════ PAGES ═══════════ -->
+
+<!-- ───── HOME ───── -->
+<div id="page-home" class="page active">
+
+  <div class="hero">
+    <div class="hero-grid"></div>
+    <div class="hero-glow"></div>
+    <div class="hero-flag">⛳ Members Only · Est. 2025</div>
+    <h1>Golf. <em>Drinks.</em><br>Good People.</h1>
+    <p class="hero-sub">Your private simulator club — book a bay, track your game, and trash talk your way up the leaderboard.</p>
+    <div class="hero-actions">
+      <button class="btn btn-brass" onclick="switchPage('book')">📅 Book a Bay</button>
+      <button class="btn btn-ghost" onclick="switchPage('join')">Join the Club →</button>
+    </div>
+    <div class="hero-stat-row">
+      <div class="hero-stat"><div class="hero-stat-val">14</div><div class="hero-stat-lbl">Members</div></div>
+      <div class="hero-stat"><div class="hero-stat-val">87</div><div class="hero-stat-lbl">Rounds</div></div>
+      <div class="hero-stat"><div class="hero-stat-val">71</div><div class="hero-stat-lbl">Club Record</div></div>
+      <div class="hero-stat"><div class="hero-stat-val">1</div><div class="hero-stat-lbl">Bay (+more soon)</div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="container">
+
+      <div class="notif-bar">
+        <span style="font-size:16px">🏆</span>
+        <span><strong>Big Jim</strong> just shot a 71 on Pebble Beach — new club record!</span>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box"><div class="stat-label">Sessions This Week</div><div class="stat-value">6</div><div class="stat-sub">3 tonight</div></div>
+        <div class="stat-box"><div class="stat-label">Avg Handicap</div><div class="stat-value">14.2</div><div class="stat-sub">Club avg</div></div>
+        <div class="stat-box"><div class="stat-label">Active Members</div><div class="stat-value">14</div><div class="stat-sub">↑ 2 this month</div></div>
+        <div class="stat-box"><div class="stat-label">Bay Uptime</div><div class="stat-value">94%</div><div class="stat-sub">This month</div></div>
+      </div>
+
+      <div class="two-col">
+        <div class="card card-pad">
+          <div class="card-row">
+            <span class="card-title">Tonight's Sessions</span>
+            <span class="badge bdg-g">Apr 1</span>
+          </div>
+          <div class="sched-row">
+            <div class="sched-time">6:00 PM</div>
+            <div class="sched-block">
+              <div class="sched-name">Big Jim + Slider Pete</div>
+              <div class="sched-detail">Augusta National · 2 players</div>
+            </div>
+          </div>
+          <div class="sched-row">
+            <div class="sched-time">7:30 PM</div>
+            <div class="sched-block">
+              <div class="sched-name">Fairway Frank</div>
+              <div class="sched-detail">Pebble Beach · Solo</div>
+            </div>
+          </div>
+          <div class="sched-row">
+            <div class="sched-time">9:00 PM</div>
+            <div class="sched-block open">
+              <div class="sched-name open-name">Open slot available</div>
+            </div>
+          </div>
+          <button class="btn btn-outline-g btn-sm" style="margin-top:14px;width:100%" onclick="switchPage('book')">Book the 9pm Slot →</button>
+        </div>
+
+        <div class="card card-pad">
+          <div class="card-row">
+            <span class="card-title">Leaderboard</span>
+            <span class="badge bdg-b">Best Rounds</span>
+          </div>
+          <div class="leader-row">
+            <div class="rank r1">1</div>
+            <div class="av av-34 av-b">BJ</div>
+            <div class="l-name">
+              <div class="l-name-main">Big Jim</div>
+              <div class="score-bar-wrap"><div class="score-bar-bg"><div class="score-bar" style="width:94%"></div></div></div>
+            </div>
+            <div class="l-score">71</div>
+          </div>
+          <div class="leader-row">
+            <div class="rank r2">2</div>
+            <div class="av av-34 av-g">SP</div>
+            <div class="l-name">
+              <div class="l-name-main">Slider Pete</div>
+              <div class="score-bar-wrap"><div class="score-bar-bg"><div class="score-bar" style="width:80%"></div></div></div>
+            </div>
+            <div class="l-score">78</div>
+          </div>
+          <div class="leader-row">
+            <div class="rank r3">3</div>
+            <div class="av av-34 av-bl">FF</div>
+            <div class="l-name">
+              <div class="l-name-main">Fairway Frank</div>
+              <div class="score-bar-wrap"><div class="score-bar-bg"><div class="score-bar" style="width:72%"></div></div></div>
+            </div>
+            <div class="l-score">82</div>
+          </div>
+          <div class="leader-row">
+            <div class="rank ro">4</div>
+            <div class="av av-34 av-c">SM</div>
+            <div class="l-name">
+              <div class="l-name-main">Shanks McGee</div>
+              <div class="score-bar-wrap"><div class="score-bar-bg"><div class="score-bar" style="width:60%"></div></div></div>
+            </div>
+            <div class="l-score">87</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card card-pad" style="margin-top:16px">
+        <div class="card-row"><span class="card-title">Club Activity Feed</span></div>
+        <div class="feed-item">
+          <div class="feed-dot" style="background:var(--b5)"></div>
+          <div><div class="feed-text">🏆 <strong>Big Jim</strong> shot a 71 on Pebble Beach — new club record!</div><div class="feed-time">2 hours ago</div></div>
+        </div>
+        <div class="feed-item">
+          <div class="feed-dot" style="background:var(--g5)"></div>
+          <div><div class="feed-text">📅 <strong>Fairway Frank</strong> booked tonight at 7:30 PM on Pebble Beach</div><div class="feed-time">Yesterday</div></div>
+        </div>
+        <div class="feed-item">
+          <div class="feed-dot" style="background:#6a9fd8"></div>
+          <div><div class="feed-text">👋 <strong>Chip & Run Randy</strong> joined the club — welcome!</div><div class="feed-time">2 days ago</div></div>
+        </div>
+        <div class="feed-item">
+          <div class="feed-dot" style="background:var(--g4)"></div>
+          <div><div class="feed-text">🎯 <strong>The Mulligan Squad</strong> (4 players) completed Augusta National</div><div class="feed-time">3 days ago</div></div>
+        </div>
+        <div class="feed-item">
+          <div class="feed-dot" style="background:var(--b4)"></div>
+          <div><div class="feed-text">🏅 <strong>Slider Pete</strong> completed the Iron Man challenge — 5 weeks straight!</div><div class="feed-time">4 days ago</div></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ───── BOOK ───── -->
+<div id="page-book" class="page">
+  <div class="hero" style="padding:32px 24px 28px">
+    <div class="hero-grid"></div>
+    <h1 style="font-size:clamp(26px,6vw,38px)">Book a <em>Bay</em></h1>
+    <p class="hero-sub" style="margin-bottom:0">Pick your date, time, and course</p>
+  </div>
+  <div class="section">
+    <div class="container">
+      <div class="two-col">
+        <div class="card card-pad">
+          <div class="cal-header">
+            <div class="cal-month">April 2026</div>
+            <div style="display:flex;gap:6px">
+              <button class="cal-nav">‹</button>
+              <button class="cal-nav">›</button>
+            </div>
+          </div>
+          <div class="cal-grid">
+            <div class="cal-dh">Su</div><div class="cal-dh">Mo</div><div class="cal-dh">Tu</div><div class="cal-dh">We</div><div class="cal-dh">Th</div><div class="cal-dh">Fr</div><div class="cal-dh">Sa</div>
+            <div class="cal-d em"></div><div class="cal-d em"></div>
+            <div class="cal-d td sel" onclick="pickDay(this,1)">1</div>
+            <div class="cal-d" onclick="pickDay(this,2)">2</div>
+            <div class="cal-d bk" onclick="pickDay(this,3)">3</div>
+            <div class="cal-d" onclick="pickDay(this,4)">4</div>
+            <div class="cal-d bk" onclick="pickDay(this,5)">5</div>
+            <div class="cal-d" onclick="pickDay(this,6)">6</div>
+            <div class="cal-d" onclick="pickDay(this,7)">7</div>
+            <div class="cal-d" onclick="pickDay(this,8)">8</div>
+            <div class="cal-d" onclick="pickDay(this,9)">9</div>
+            <div class="cal-d bk" onclick="pickDay(this,10)">10</div>
+            <div class="cal-d" onclick="pickDay(this,11)">11</div>
+            <div class="cal-d" onclick="pickDay(this,12)">12</div>
+            <div class="cal-d" onclick="pickDay(this,13)">13</div>
+            <div class="cal-d" onclick="pickDay(this,14)">14</div>
+            <div class="cal-d" onclick="pickDay(this,15)">15</div>
+            <div class="cal-d" onclick="pickDay(this,16)">16</div>
+            <div class="cal-d" onclick="pickDay(this,17)">17</div>
+            <div class="cal-d" onclick="pickDay(this,18)">18</div>
+            <div class="cal-d" onclick="pickDay(this,19)">19</div>
+            <div class="cal-d" onclick="pickDay(this,20)">20</div>
+            <div class="cal-d" onclick="pickDay(this,21)">21</div>
+            <div class="cal-d" onclick="pickDay(this,22)">22</div>
+            <div class="cal-d" onclick="pickDay(this,23)">23</div>
+            <div class="cal-d" onclick="pickDay(this,24)">24</div>
+            <div class="cal-d" onclick="pickDay(this,25)">25</div>
+            <div class="cal-d" onclick="pickDay(this,26)">26</div>
+            <div class="cal-d" onclick="pickDay(this,27)">27</div>
+            <div class="cal-d" onclick="pickDay(this,28)">28</div>
+            <div class="cal-d" onclick="pickDay(this,29)">29</div>
+            <div class="cal-d" onclick="pickDay(this,30)">30</div>
+          </div>
+          <div class="cal-legend">
+            <span><div class="cal-legend-dot" style="background:rgba(45,106,65,0.4)"></div>Has bookings</span>
+            <span><div class="cal-legend-dot" style="border:1.5px solid var(--b4)"></div>Today</span>
+          </div>
+        </div>
+
+        <div class="card card-pad">
+          <div class="card-row">
+            <span class="card-title">Available Times</span>
+            <span class="badge bdg-g" id="day-label">Apr 1</span>
+          </div>
+          <p style="font-size:12px;color:var(--tl);margin-bottom:2px">Sessions are 2 hours. Tap an open slot to select.</p>
+          <div class="time-grid">
+            <button class="time-btn avail" onclick="pickTime(this,'9:00 AM')">9:00 AM</button>
+            <div class="time-btn booked">11:00 AM<div class="slot-who">Big Jim</div></div>
+            <button class="time-btn avail" onclick="pickTime(this,'1:00 PM')">1:00 PM</button>
+            <button class="time-btn avail" onclick="pickTime(this,'3:00 PM')">3:00 PM</button>
+            <button class="time-btn avail" onclick="pickTime(this,'5:00 PM')">5:00 PM</button>
+            <div class="time-btn booked">6:00 PM<div class="slot-who">Slider Pete</div></div>
+            <button class="time-btn avail" onclick="pickTime(this,'7:30 PM')">7:30 PM</button>
+            <button class="time-btn avail" onclick="pickTime(this,'9:00 PM')">9:00 PM</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card card-pad" style="margin-top:0">
+        <div class="card-title" style="margin-bottom:16px">Reservation Details</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Your Name</label>
+            <select class="form-input">
+              <option>Select member...</option>
+              <option>Big Jim</option><option>Slider Pete</option><option>Fairway Frank</option><option>Shanks McGee</option><option>Chip & Run Randy</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Course</label>
+            <select class="form-input">
+              <option>Augusta National</option>
+              <option>Pebble Beach</option>
+              <option>St. Andrews Old Course</option>
+              <option>TPC Sawgrass</option>
+              <option>Bethpage Black</option>
+              <option>Torrey Pines South</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Invite Other Players (up to 4 total)</label>
+          <input type="text" class="form-input" placeholder="Search members to invite...">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Notes for the host</label>
+          <input type="text" class="form-input" placeholder="e.g. We'll be there early, can we start at 5:50?">
+        </div>
+        <button class="btn btn-brass btn-full" onclick="confirmBooking()">Confirm Reservation 📅</button>
+        <div class="confirm-box" id="book-confirm">
+          <div style="font-size:15px;font-weight:700;color:var(--g2);margin-bottom:6px">✓ Booking Confirmed!</div>
+          <div style="font-size:13px;color:var(--tm)">You'll get a confirmation SMS and email. See you on the course!</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ───── MEMBERS ───── -->
+<div id="page-members" class="page">
+  <div class="hero" style="padding:32px 24px 28px">
+    <div class="hero-grid"></div>
+    <h1 style="font-size:clamp(26px,6vw,38px)">The <em>Members</em></h1>
+    <p class="hero-sub" style="margin-bottom:0">14 active members · private club</p>
+  </div>
+  <div class="section">
+    <div class="container">
+      <div style="display:flex;gap:10px;margin-bottom:16px;">
+        <input type="text" class="form-input" style="flex:1" placeholder="🔍 Search members...">
+        <select class="form-input" style="width:160px;flex-shrink:0">
+          <option>All Members</option>
+          <option>Active</option>
+          <option>By Handicap</option>
+        </select>
+      </div>
+      <div class="card">
+        <div style="padding:0 20px">
+          <div class="member-card">
+            <div class="av av-40 av-b">BJ</div>
+            <div class="m-info">
+              <div class="m-name">Big Jim <span class="gin-tag">GIN-0042</span> <span class="badge bdg-b">Champ</span></div>
+              <div class="m-detail"><span class="bev-pill">🍺 Craft Beer</span><span style="color:var(--tl)">23 rounds</span></div>
+            </div>
+            <div class="m-hcp"><div class="m-hcp-v">5.2</div><div class="m-hcp-l">HCP</div></div>
+          </div>
+          <div class="member-card">
+            <div class="av av-40 av-g">SP</div>
+            <div class="m-info">
+              <div class="m-name">Slider Pete <span class="gin-tag">GIN-0017</span></div>
+              <div class="m-detail"><span class="bev-pill">🥃 Scotch</span><span style="color:var(--tl)">18 rounds</span></div>
+            </div>
+            <div class="m-hcp"><div class="m-hcp-v">11.4</div><div class="m-hcp-l">HCP</div></div>
+          </div>
+          <div class="member-card">
+            <div class="av av-40 av-bl">FF</div>
+            <div class="m-info">
+              <div class="m-name">Fairway Frank <span class="gin-tag">GIN-0031</span></div>
+              <div class="m-detail"><span class="bev-pill">☕ Black Coffee</span><span style="color:var(--tl)">15 rounds</span></div>
+            </div>
+            <div class="m-hcp"><div class="m-hcp-v">14.8</div><div class="m-hcp-l">HCP</div></div>
+          </div>
+          <div class="member-card">
+            <div class="av av-40 av-c">SM</div>
+            <div class="m-info">
+              <div class="m-name">Shanks McGee <span class="gin-tag">GIN-0055</span></div>
+              <div class="m-detail"><span class="bev-pill">🍷 Red Wine</span><span style="color:var(--tl)">11 rounds</span></div>
+            </div>
+            <div class="m-hcp"><div class="m-hcp-v">22.1</div><div class="m-hcp-l">HCP</div></div>
+          </div>
+          <div class="member-card">
+            <div class="av av-40 av-tl">CR</div>
+            <div class="m-info">
+              <div class="m-name">Chip & Run Randy <span class="badge bdg-new">New</span></div>
+              <div class="m-detail"><span class="bev-pill">🍋 Vodka Soda</span><span style="color:var(--tl)">2 rounds</span></div>
+            </div>
+            <div class="m-hcp"><div class="m-hcp-v">18.0</div><div class="m-hcp-l">HCP</div></div>
+          </div>
+        </div>
+      </div>
+      <div style="text-align:center;margin-top:12px">
+        <button class="btn btn-ghost btn-sm">View All 14 Members</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ───── SCORES ───── -->
+<div id="page-scores" class="page">
+  <div class="hero" style="padding:32px 24px 28px">
+    <div class="hero-grid"></div>
+    <h1 style="font-size:clamp(26px,6vw,38px)">Scores & <em>Stats</em></h1>
+    <p class="hero-sub" style="margin-bottom:0">Log rounds manually or upload your CSV</p>
+  </div>
+  <div class="section">
+    <div class="container">
+      <div class="tabs-row">
+        <button class="tab-pill active" onclick="switchSub(this,'sc-log')">Log Round</button>
+        <button class="tab-pill" onclick="switchSub(this,'sc-upload')">Upload CSV</button>
+        <button class="tab-pill" onclick="switchSub(this,'sc-history')">History</button>
+        <button class="tab-pill" onclick="switchSub(this,'sc-challenges')">Challenges</button>
+        <button class="tab-pill" onclick="switchSub(this,'sc-analytics')">My Stats</button>
+      </div>
+
+      <!-- LOG ROUND -->
+      <div id="sc-log" class="sub-panel active">
+        <div class="card card-pad">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Member</label>
+              <select class="form-input">
+                <option>Big Jim</option><option>Slider Pete</option><option>Fairway Frank</option><option>Shanks McGee</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Date</label>
+              <input type="date" class="form-input" value="2026-04-01">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Course</label>
+              <select class="form-input">
+                <option>Augusta National</option><option>Pebble Beach</option><option>St. Andrews</option><option>TPC Sawgrass</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Gross Score</label>
+              <input type="number" class="form-input" placeholder="e.g. 82" min="55" max="150">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Putts</label>
+              <input type="number" class="form-input" placeholder="e.g. 32">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Avg Drive (yds)</label>
+              <input type="number" class="form-input" placeholder="e.g. 267">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Hole-by-Hole — Front 9 (optional)</label>
+            <div class="hole-grid">
+              <div class="hole-lbl">H1</div><div class="hole-lbl">H2</div><div class="hole-lbl">H3</div><div class="hole-lbl">H4</div><div class="hole-lbl">H5</div><div class="hole-lbl">H6</div><div class="hole-lbl">H7</div><div class="hole-lbl">H8</div><div class="hole-lbl">H9</div>
+              <input class="hole-input" type="number" placeholder="–"><input class="hole-input" type="number" placeholder="–"><input class="hole-input" type="number" placeholder="–"><input class="hole-input" type="number" placeholder="–"><input class="hole-input" type="number" placeholder="–"><input class="hole-input" type="number" placeholder="–"><input class="hole-input" type="number" placeholder="–"><input class="hole-input" type="number" placeholder="–"><input class="hole-input" type="number" placeholder="–">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Hole-by-Hole — Back 9 (optional)</label>
+            <div class="hole-grid">
+              <div class="hole-lbl">H10</div><div class="hole-lbl">H11</div><div class="hole-lbl">H12</div><div class="hole-lbl">H13</div><div class="hole-lbl">H14</div><div class="hole-lbl">H15</div><div class="hole-lbl">H16</div><div class="hole-lbl">H17</div><div class="hole-lbl">H18</div>
+              <input class="hole-input" type="number" placeholder="–"><input class="hole-input" type="number" placeholder="–"><input class="hole-input" type="number" placeholder="–"><input class="hole-input" type="number" placeholder="–"><input class="hole-input" type="number" placeholder="–"><input class="hole-input" type="number" placeholder="–"><input class="hole-input" type="number" placeholder="–"><input class="hole-input" type="number" placeholder="–"><input class="hole-input" type="number" placeholder="–">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Round Notes / Highlights</label>
+            <input type="text" class="form-input" placeholder="e.g. Eagle on 15, shanked three in a row on 7...">
+          </div>
+          <button class="btn btn-primary btn-full" onclick="showToast('Round logged! 🏌️ Stats updated.')">Save Round</button>
+        </div>
+      </div>
+
+      <!-- UPLOAD CSV -->
+      <div id="sc-upload" class="sub-panel">
+        <div class="card card-pad">
+          <p style="font-size:14px;color:var(--tm);margin-bottom:14px;line-height:1.6">After each simulator session, export the CSV from the machine. Upload it here and we'll automatically parse your score, fairways hit, GIR%, putts, and drive distance.</p>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Member</label>
+              <select class="form-input"><option>Big Jim</option><option>Slider Pete</option><option>Fairway Frank</option></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Session Date</label>
+              <input type="date" class="form-input" value="2026-04-01">
+            </div>
+          </div>
+          <div class="upload-zone" onclick="showToast('CSV uploaded & parsed! 📊 Stats updated.')">
+            <div style="font-size:36px;margin-bottom:10px">📁</div>
+            <div style="font-size:15px;font-weight:700;color:var(--td);margin-bottom:6px">Tap to upload simulator CSV</div>
+            <div style="font-size:12px;color:var(--tl)">Supports standard simulator export formats · Max 10MB</div>
+          </div>
+          <div style="margin-top:14px;padding:14px;background:rgba(45,106,65,0.1);border-radius:var(--r12)">
+            <div style="font-size:12px;font-weight:700;color:var(--g2);margin-bottom:8px">Automatically parsed from your CSV:</div>
+            <div>
+              <span class="chip chip-g">Score</span>
+              <span class="chip chip-g">Fairways Hit %</span>
+              <span class="chip chip-g">Greens in Regulation</span>
+              <span class="chip chip-g">Putts / Round</span>
+              <span class="chip chip-g">Avg Drive Distance</span>
+              <span class="chip chip-g">Longest Drive</span>
+              <span class="chip chip-b">Handicap Differential</span>
+              <span class="chip chip-gr">Hole-by-Hole Breakdown</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HISTORY -->
+      <div id="sc-history" class="sub-panel">
+        <div class="card">
+          <div style="padding:14px 20px 0;display:flex;gap:10px;align-items:center">
+            <select class="form-input" style="max-width:160px;font-size:12px;padding:8px 10px">
+              <option>All Members</option><option>Big Jim</option><option>Slider Pete</option><option>Fairway Frank</option>
+            </select>
+            <select class="form-input" style="max-width:140px;font-size:12px;padding:8px 10px">
+              <option>All Courses</option><option>Augusta</option><option>Pebble Beach</option>
+            </select>
+          </div>
+          <div style="padding:0 20px">
+            <div class="leader-row">
+              <div class="av av-34 av-b">BJ</div>
+              <div class="l-name">
+                <div class="l-name-main">Big Jim · Pebble Beach</div>
+                <div class="l-name-sub">Mar 30 · 284 yd avg · FIR 68% · 30 putts</div>
+              </div>
+              <div style="text-align:right">
+                <div class="l-score">71</div>
+                <div style="font-size:11px;color:var(--g4);font-weight:700">-1</div>
+              </div>
+            </div>
+            <div class="leader-row">
+              <div class="av av-34 av-g">SP</div>
+              <div class="l-name">
+                <div class="l-name-main">Slider Pete · Augusta</div>
+                <div class="l-name-sub">Mar 28 · 261 yd avg · FIR 52% · 33 putts</div>
+              </div>
+              <div style="text-align:right">
+                <div class="l-score">78</div>
+                <div style="font-size:11px;color:#e07070;font-weight:700">+6</div>
+              </div>
+            </div>
+            <div class="leader-row">
+              <div class="av av-34 av-bl">FF</div>
+              <div class="l-name">
+                <div class="l-name-main">Fairway Frank · St. Andrews</div>
+                <div class="l-name-sub">Mar 25 · 247 yd avg · FIR 61% · 34 putts</div>
+              </div>
+              <div style="text-align:right">
+                <div class="l-score">82</div>
+                <div style="font-size:11px;color:#e07070;font-weight:700">+10</div>
+              </div>
+            </div>
+            <div class="leader-row">
+              <div class="av av-34 av-c">SM</div>
+              <div class="l-name">
+                <div class="l-name-main">Shanks McGee · TPC Sawgrass</div>
+                <div class="l-name-sub">Mar 22 · 218 yd avg · FIR 38% · 36 putts</div>
+              </div>
+              <div style="text-align:right">
+                <div class="l-score">87</div>
+                <div style="font-size:11px;color:#e07070;font-weight:700">+15</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHALLENGES -->
+      <div id="sc-challenges" class="sub-panel">
+        <div class="card card-pad">
+          <div class="challenge-item">
+            <div class="ch-title">🏅 Break 80 Challenge</div>
+            <div class="ch-sub">3 of 14 members have broken 80 this season</div>
+            <div class="ch-bar"><div class="ch-fill" style="width:21%;background:var(--g5)"></div></div>
+          </div>
+          <div class="challenge-item">
+            <div class="ch-title">🎯 Ace Hunter — Hole in One</div>
+            <div class="ch-sub">1 ace recorded this season — who's next?</div>
+            <div class="ch-bar"><div class="ch-fill" style="width:7%;background:var(--b4)"></div></div>
+          </div>
+          <div class="challenge-item">
+            <div class="ch-title">📅 Iron Man — 5 Consecutive Weeks</div>
+            <div class="ch-sub">Big Jim is at 4 straight weeks — so close!</div>
+            <div class="ch-bar"><div class="ch-fill" style="width:80%;background:var(--g4)"></div></div>
+          </div>
+          <div class="challenge-item">
+            <div class="ch-title">🚗 Bomb Squad — 300+ Yard Drive</div>
+            <div class="ch-sub">Nobody has cracked 300 yards yet — it's yours to claim</div>
+            <div class="ch-bar"><div class="ch-fill" style="width:0%;background:var(--g5)"></div></div>
+          </div>
+          <div class="challenge-item">
+            <div class="ch-title">🦅 Eagle Scout — Record 3 Eagles</div>
+            <div class="ch-sub">Big Jim leads with 2 eagles this season</div>
+            <div class="ch-bar"><div class="ch-fill" style="width:67%;background:var(--b5)"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MY STATS -->
+      <div id="sc-analytics" class="sub-panel">
+        <div class="two-col">
+          <div class="card card-pad">
+            <div class="card-row"><span class="card-title">Handicap Trend</span><span class="badge bdg-b">Big Jim</span></div>
+            <div style="display:flex;justify-content:space-around;align-items:center;padding:14px 0">
+              <div style="text-align:center">
+                <div style="font-size:11px;color:var(--tl);margin-bottom:4px">Current</div>
+                <div style="font-family:var(--fs);font-size:36px;font-weight:700;color:var(--b4)">5.2</div>
+              </div>
+              <div style="text-align:center">
+                <div style="font-size:11px;color:var(--tl);margin-bottom:4px">3-month trend</div>
+                <div style="font-size:20px;font-weight:700;color:var(--g4)">↓ 2.1</div>
+                <div style="font-size:11px;color:var(--g4)">improving</div>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px">
+              <div style="text-align:center;background:rgba(255,255,255,0.04);border-radius:var(--r8);padding:10px 6px">
+                <div style="font-family:var(--fs);font-size:16px;font-weight:700;color:var(--g4)">68%</div>
+                <div style="font-size:9px;text-transform:uppercase;color:var(--tl);margin-top:2px">FIR</div>
+              </div>
+              <div style="text-align:center;background:rgba(255,255,255,0.04);border-radius:var(--r8);padding:10px 6px">
+                <div style="font-family:var(--fs);font-size:16px;font-weight:700;color:var(--g4)">54%</div>
+                <div style="font-size:9px;text-transform:uppercase;color:var(--tl);margin-top:2px">GIR</div>
+              </div>
+              <div style="text-align:center;background:rgba(255,255,255,0.04);border-radius:var(--r8);padding:10px 6px">
+                <div style="font-family:var(--fs);font-size:16px;font-weight:700;color:var(--g4)">30.2</div>
+                <div style="font-size:9px;text-transform:uppercase;color:var(--tl);margin-top:2px">Putts</div>
+              </div>
+              <div style="text-align:center;background:rgba(255,255,255,0.04);border-radius:var(--r8);padding:10px 6px">
+                <div style="font-family:var(--fs);font-size:16px;font-weight:700;color:var(--g4)">284</div>
+                <div style="font-size:9px;text-transform:uppercase;color:var(--tl);margin-top:2px">Avg Drv</div>
+              </div>
+            </div>
+          </div>
+          <div class="card card-pad">
+            <div class="card-row"><span class="card-title">Strongest Courses</span></div>
+            <div class="course-row" style="padding:10px 0">
+              <div class="course-thumb" style="width:40px;height:40px;font-size:18px">⛳</div>
+              <div style="flex:1"><div class="course-name" style="font-size:13px">Augusta National</div><div class="course-meta">5 rounds played</div></div>
+              <div style="text-align:right"><div class="course-avg" style="font-size:18px">74</div><div class="course-avg-l">avg</div></div>
+            </div>
+            <div class="course-row" style="padding:10px 0">
+              <div class="course-thumb" style="width:40px;height:40px;font-size:18px">🌊</div>
+              <div style="flex:1"><div class="course-name" style="font-size:13px">Pebble Beach</div><div class="course-meta">8 rounds played</div></div>
+              <div style="text-align:right"><div class="course-avg" style="font-size:18px">76</div><div class="course-avg-l">avg</div></div>
+            </div>
+            <div class="course-row" style="padding:10px 0;border:none">
+              <div class="course-thumb" style="width:40px;height:40px;font-size:18px">🏴󠁧󠁢󠁳󠁣󠁴󠁿</div>
+              <div style="flex:1"><div class="course-name" style="font-size:13px">St. Andrews</div><div class="course-meta">3 rounds played</div></div>
+              <div style="text-align:right"><div class="course-avg" style="font-size:18px">79</div><div class="course-avg-l">avg</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ───── COURSES ───── -->
+<div id="page-courses" class="page">
+  <div class="hero" style="padding:32px 24px 28px">
+    <div class="hero-grid"></div>
+    <h1 style="font-size:clamp(26px,6vw,38px)">Course <em>Library</em></h1>
+    <p class="hero-sub" style="margin-bottom:0">Browse, check club averages, and set your next stage</p>
+  </div>
+  <div class="section">
+    <div class="container">
+      <div style="display:flex;gap:10px;margin-bottom:16px">
+        <input type="text" class="form-input" style="flex:1" placeholder="🔍 Search courses...">
+        <select class="form-input" style="width:150px;flex-shrink:0">
+          <option>All Courses</option>
+          <option>US Courses</option>
+          <option>UK / Links</option>
+          <option>Most Played</option>
+        </select>
+      </div>
+      <div class="card">
+        <div style="padding:0 20px">
+          <div class="course-row">
+            <div class="course-thumb">⛳</div>
+            <div style="flex:1">
+              <div class="course-name">Augusta National Golf Club</div>
+              <div class="course-meta">Augusta, GA · Par 72 · 7,475 yds · Rating 76.2 / Slope 148</div>
+              <div><span class="chip chip-g">Most Played</span><span class="chip chip-b">Club Favorite</span></div>
+            </div>
+            <div style="text-align:right;min-width:56px">
+              <div class="course-avg">84</div>
+              <div class="course-avg-l">avg</div>
+              <button class="btn btn-outline-g btn-sm" style="margin-top:6px;font-size:10px;padding:5px 10px" onclick="showToast('Augusta set for next booking ⛳')">Select</button>
+            </div>
+          </div>
+          <div class="course-row">
+            <div class="course-thumb">🌊</div>
+            <div style="flex:1">
+              <div class="course-name">Pebble Beach Golf Links</div>
+              <div class="course-meta">Pebble Beach, CA · Par 72 · 7,075 yds · Rating 75.5 / Slope 145</div>
+              <div><span class="chip chip-g">Club Record Set Here</span></div>
+            </div>
+            <div style="text-align:right;min-width:56px">
+              <div class="course-avg">86</div>
+              <div class="course-avg-l">avg</div>
+              <button class="btn btn-outline-g btn-sm" style="margin-top:6px;font-size:10px;padding:5px 10px" onclick="showToast('Pebble Beach selected 🌊')">Select</button>
+            </div>
+          </div>
+          <div class="course-row">
+            <div class="course-thumb">🏴󠁧󠁢󠁳󠁣󠁴󠁿</div>
+            <div style="flex:1">
+              <div class="course-name">The Old Course at St. Andrews</div>
+              <div class="course-meta">St. Andrews, Scotland · Par 72 · 7,305 yds · Rating 73.1 / Slope 131</div>
+              <div><span class="chip chip-b">Historic Links</span></div>
+            </div>
+            <div style="text-align:right;min-width:56px">
+              <div class="course-avg">83</div>
+              <div class="course-avg-l">avg</div>
+              <button class="btn btn-outline-g btn-sm" style="margin-top:6px;font-size:10px;padding:5px 10px" onclick="showToast('St. Andrews selected 🏴󠁧󠁢󠁳󠁣󠁴󠁿')">Select</button>
+            </div>
+          </div>
+          <div class="course-row">
+            <div class="course-thumb">💧</div>
+            <div style="flex:1">
+              <div class="course-name">TPC Sawgrass — Stadium</div>
+              <div class="course-meta">Ponte Vedra, FL · Par 72 · 7,215 yds · Rating 76.8 / Slope 155</div>
+              <div><span class="chip chip-b">The Island Green!</span></div>
+            </div>
+            <div style="text-align:right;min-width:56px">
+              <div class="course-avg">89</div>
+              <div class="course-avg-l">avg</div>
+              <button class="btn btn-outline-g btn-sm" style="margin-top:6px;font-size:10px;padding:5px 10px" onclick="showToast('TPC Sawgrass selected 💧')">Select</button>
+            </div>
+          </div>
+          <div class="course-row">
+            <div class="course-thumb">🗽</div>
+            <div style="flex:1">
+              <div class="course-name">Bethpage Black</div>
+              <div class="course-meta">Farmingdale, NY · Par 71 · 7,468 yds · Rating 78.1 / Slope 155</div>
+              <div><span class="chip chip-gr">Brutally Hard</span></div>
+            </div>
+            <div style="text-align:right;min-width:56px">
+              <div class="course-avg">93</div>
+              <div class="course-avg-l">avg</div>
+              <button class="btn btn-outline-g btn-sm" style="margin-top:6px;font-size:10px;padding:5px 10px" onclick="showToast('Bethpage Black selected 🗽')">Select</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="text-align:center;margin-top:16px">
+        <button class="btn btn-brass" onclick="showToast('Fetching live course database... 🌐')">🌐 Search More Courses Online</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ───── JOIN ───── -->
+<div id="page-join" class="page">
+  <div class="hero" style="padding:32px 24px 28px">
+    <div class="hero-grid"></div>
+    <h1 style="font-size:clamp(26px,6vw,38px)">Join <em>The Club</em></h1>
+    <p class="hero-sub" style="margin-bottom:0">Fill out your member profile — your host will approve your application and issue your GIN number</p>
+  </div>
+  <div class="section">
+    <div class="container">
+
+      <div id="join-form">
+        <div class="card card-pad" style="margin-bottom:16px">
+          <div class="card-title" style="margin-bottom:14px">Personal Information</div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Full Name</label><input type="text" class="form-input" placeholder="James Doyle"></div>
+            <div class="form-group"><label class="form-label">Nickname / Alias</label><input type="text" class="form-input" placeholder="Big Jim"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Email Address</label><input type="email" class="form-input" placeholder="you@email.com"></div>
+            <div class="form-group"><label class="form-label">Cell Number</label><input type="tel" class="form-input" placeholder="(555) 555-5555"></div>
+          </div>
+          <div class="form-group"><label class="form-label">Home Address</label><input type="text" class="form-input" placeholder="Street address, city, state, zip"></div>
+        </div>
+
+        <div class="card card-pad" style="margin-bottom:16px">
+          <div class="card-title" style="margin-bottom:14px">Golf Details</div>
+          <div class="form-row-3">
+            <div class="form-group"><label class="form-label">GHIN Number</label><input type="text" class="form-input" placeholder="00042" style="font-family:var(--fm)"></div>
+            <div class="form-group"><label class="form-label">Handicap</label><input type="number" class="form-input" placeholder="14.2" step="0.1" min="0" max="54"></div>
+            <div class="form-group">
+              <label class="form-label">Years Playing</label>
+              <select class="form-input">
+                <option>Less than 1 yr</option><option>1–3 years</option><option>3–5 years</option><option>5–10 years</option><option>10+ years</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Dominant Hand</label>
+              <select class="form-input"><option>Right-handed</option><option>Left-handed</option></select>
+            </div>
+            <div class="form-group"><label class="form-label">Home Course (if any)</label><input type="text" class="form-input" placeholder="Your home course"></div>
+          </div>
+        </div>
+
+        <div class="card card-pad" style="margin-bottom:16px">
+          <div class="card-title" style="margin-bottom:14px">Clubhouse Preferences</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Preferred Beverage</label>
+              <select class="form-input">
+                <option>🍺 Craft Beer</option>
+                <option>🥃 Scotch / Whisky</option>
+                <option>🍷 Wine</option>
+                <option>🍸 Cocktails</option>
+                <option>🍋 Vodka / Light mixed</option>
+                <option>☕ Coffee (Non-alcoholic)</option>
+                <option>💧 Water / Soft Drink</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Notifications</label>
+              <select class="form-input">
+                <option>Email + SMS</option>
+                <option>Email Only</option>
+                <option>SMS Only</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Anything else? (allergies, injuries, trash talk tolerance)</label>
+            <textarea class="form-input" rows="3" placeholder="e.g. Bad back on Mondays, allergic to bogeys, maximum trash talk is encouraged"></textarea>
+          </div>
+        </div>
+
+        <button class="btn btn-brass btn-full" onclick="submitJoin()">Submit Application & Join the Club ⛳</button>
+        <p style="font-size:12px;color:var(--tl);text-align:center;margin-top:10px">Your host will review and approve your application. You'll receive a confirmation with your member GIN number.</p>
+      </div>
+
+      <div class="success-box" id="join-success">
+        <div class="success-icon">⛳</div>
+        <div class="success-title">Application Submitted!</div>
+        <div class="success-sub" style="margin-bottom:16px">Your host will review and approve you shortly. Keep an eye on your email for your GIN number and welcome message.</div>
+        <button class="btn btn-primary" onclick="switchPage('home')">Back to Home</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ BOTTOM NAV ═══════════ -->
+<nav class="bottom-nav">
+  <button class="bnav-item active" id="bnav-home" onclick="switchPage('home')">
+    <span class="bnav-icon">🏠</span>
+    <span class="bnav-label">Home</span>
+    <div class="bnav-pip"></div>
+  </button>
+  <button class="bnav-item" id="bnav-book" onclick="switchPage('book')">
+    <span class="bnav-icon">📅</span>
+    <span class="bnav-label">Book</span>
+    <div class="bnav-pip"></div>
+  </button>
+  <button class="bnav-item" id="bnav-members" onclick="switchPage('members')">
+    <span class="bnav-icon">👥</span>
+    <span class="bnav-label">Members</span>
+    <div class="bnav-pip"></div>
+  </button>
+  <button class="bnav-item" id="bnav-scores" onclick="switchPage('scores')">
+    <span class="bnav-icon">🏌️</span>
+    <span class="bnav-label">Scores</span>
+    <div class="bnav-pip"></div>
+  </button>
+  <button class="bnav-item" id="bnav-courses" onclick="switchPage('courses')">
+    <span class="bnav-icon">⛳</span>
+    <span class="bnav-label">Courses</span>
+    <div class="bnav-pip"></div>
+  </button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const pages = ['home','book','members','scores','courses','join'];
+
+function switchPage(p) {
+  pages.forEach(id => {
+    const el = document.getElementById('page-'+id);
+    const bnav = document.getElementById('bnav-'+id);
+    const dnav = document.getElementById('dnav-'+id);
+    if(el) el.classList.toggle('active', id===p);
+    if(bnav) bnav.classList.toggle('active', id===p);
+    if(dnav) dnav.classList.toggle('active', id===p);
+  });
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function switchSub(btn, id) {
+  document.querySelectorAll('.sub-panel').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.tab-pill').forEach(x=>x.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function pickDay(el, d) {
+  document.querySelectorAll('.cal-d').forEach(x=>x.classList.remove('sel'));
+  el.classList.add('sel');
+  document.getElementById('day-label').textContent = 'Apr ' + d;
+}
+
+function pickTime(el, t) {
+  document.querySelectorAll('.time-btn.avail').forEach(x=>x.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+function confirmBooking() {
+  document.getElementById('book-confirm').classList.add('show');
+  showToast('Booking confirmed! SMS + email sent 📧');
+  window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
+}
+
+function submitJoin() {
+  document.getElementById('join-form').style.display = 'none';
+  document.getElementById('join-success').classList.add('show');
+  showToast('Application submitted! 🎉');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 3200);
+}
+
+// Smooth page transitions on mobile touch
+document.querySelectorAll('.bnav-item').forEach(btn => {
+  btn.addEventListener('touchstart', ()=>{}, {passive:true});
+});
+</script>
+</body>
+</html>
